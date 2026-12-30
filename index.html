@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frank's Graphics</title>
+<meta name="claude:search" content="Product website of Frank's Graphics for Lovejoy Graphics, a Windows music visualizer that turns microphone sound into 68 moving scenes. Eight scenes play live in the page; visitors switch scenes and color themes, try it with their own microphone, read the keyboard and controller buttons, and download the app. Black page with full-width animated light visuals. Also: VJ software, sound-reactive visuals, landing page.">
+<meta name="description" content="A Windows app that turns what your microphone hears into 68 moving scenes. Try eight of them in your browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Unbounded:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--lo:#4c5fd5;--mi:#d46a9f;--hi:#ffc7a1;--ink:#f4f1ef;--dim:#b5afb0;--line:#343032}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#000}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Arial Black",sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.6vw,52px)}
+h2{font-size:clamp(28px,4vw,42px)}
+h3{font-size:18px;line-height:1.3}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+button,.btn{font:600 16px/1.2 "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:11px 18px;border-radius:6px;border:1px solid #ffffff66;background:#000000b3;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button:hover,.btn:hover{border-color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.main{background:var(--hi);color:#000;border-color:var(--hi)}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.field{background:var(--hi);color:#000}
+.field :focus-visible{outline-color:#000}
+
+.hero{position:relative;min-height:min(100svh,900px);display:flex;flex-direction:column;isolation:isolate;overflow:hidden}
+#stage{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;background:radial-gradient(circle at 60% 40%,var(--lo),#000 60%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#0009,#0000 16%,#0000 42%,#000c 74%,#000)}
+nav{display:flex;flex-wrap:wrap;gap:4px 26px;padding:12px max(5vw,16px)}
+nav a{padding:10px 0;font-weight:600;text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.pitch{margin-top:auto;padding:36vh max(5vw,16px) 22px;width:100%}
+.pitch .in{display:grid;gap:16px}
+.pitch p{font-size:clamp(17px,1.8vw,20px);max-width:44ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.strip{padding:0 max(5vw,16px) 26px}
+#scenes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:5px;margin:0 -5px;scrollbar-width:thin;scrollbar-color:#666 #0000}
+#scenes button{flex:1 0 132px;scroll-snap-align:start;display:block;padding:0 0 9px;overflow:hidden;font-size:14px;background:#000;border-color:#ffffff40}
+#scenes canvas{display:block;width:100%;aspect-ratio:16/9;margin-bottom:8px;background:#111}
+#scenes [aria-pressed=true]{border-color:var(--hi);color:var(--hi)}
+.tune{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:12px}
+#themes{display:flex;gap:2px}
+#themes button{width:44px;padding:0;border:0;background:none;justify-content:center}
+#themes i{width:28px;height:28px;border-radius:50%;border:2px solid #000;outline:1px solid #ffffff59}
+#themes [aria-pressed=true] i{outline:3px solid #fff}
+#note{font-size:15px;color:var(--dim);flex:1 1 260px}
+
+.move{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:end}
+.move p{margin-top:16px}
+#bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(5px,1vw,12px);height:clamp(180px,26vw,320px);border-bottom:3px solid #000}
+#bars i{background:#000;transform-origin:bottom;transform:scaleY(.1)}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}
+.ends div:last-child{text-align:right}
+
+.room{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:center}
+.desk{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:4%;align-items:end}
+.screen{border:9px solid #26262a;border-radius:9px;background:#000;box-shadow:inset 0 0 0 1px #000,0 0 70px -22px var(--mi)}
+.screen canvas{display:block;width:100%;aspect-ratio:16/9}
+.foot{width:34%;height:26px;margin:0 auto;background:linear-gradient(#17171a,#2c2c31);clip-path:polygon(32% 0,68% 0,72% 70%,100% 70%,100% 100%,0 100%,0 70%,28% 70%)}
+.panel{aspect-ratio:4/5;padding:9%;display:grid;align-content:space-between;font-size:13px;line-height:1.2;background:#121113}
+.panel span{display:block}
+.panel b{display:block;height:4px;margin-top:6px;border-radius:2px;background:linear-gradient(90deg,var(--mi) var(--v),#3b383a var(--v))}
+dl{margin:26px 0 0;display:grid;gap:18px}
+dt{font-weight:600;color:var(--hi)}
+dd{margin:2px 0 0;max-width:56ch}
+
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);margin-top:clamp(48px,6vw,80px)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
+th,td{text-align:left;padding:10px 14px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+th{width:42%;font-weight:600}
+
+.list{background:#0f0d0f}
+.list p{margin-top:16px;color:var(--dim)}
+#all{columns:5 170px;column-gap:28px;list-style:none;margin:30px 0 0;padding:0}
+#all li{break-inside:avoid;padding:5px 0}
+#all button{all:unset;cursor:pointer;color:var(--hi);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#all button:focus-visible{outline:3px solid #fff}
+
+.get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.get .btn{background:#000;color:#fff;border-color:#000;font-size:19px;padding:17px 26px;margin:24px 0 14px}
+.get .btn:not([href]){background:none;color:#000;cursor:default}
+.get ol{margin:0;padding-left:1.3em;display:grid;gap:14px}
+.warn{border:3px solid #000;border-radius:6px;padding:18px 20px;margin-top:28px;max-width:62ch}
+footer{padding:30px max(5vw,16px);color:var(--dim)}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+
+@media(max-width:820px){.move,.room,.keys,.get{grid-template-columns:minmax(0,1fr)}.pitch{padding-top:30vh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="stage" role="img" aria-label="A live scene from the app, moving to a beat"></canvas>
+  <nav aria-label="Main">
+    <a href="#sound">Sound</a><a href="#room">On stage</a><a href="#list">Scenes</a><a href="#download">Download</a>
+  </nav>
+  <div class="pitch"><div class="in">
+    <h1>Frank's Graphics</h1>
+    <p>Lovejoy Graphics is a Windows app that turns what your microphone hears into 68 moving scenes, for a party, a stage or a spare screen.</p>
+    <div class="row">
+      <a class="btn main" href="#download">Get it for Windows</a>
+      <button id="mic" hidden>Try it with my microphone</button>
+      <button id="pause">Pause</button>
+    </div>
+  </div></div>
+  <div class="strip"><div class="in">
+    <div id="scenes" role="group" aria-label="Choose a scene"></div>
+    <div class="tune">
+      <div id="themes" role="group" aria-label="Color theme"></div>
+      <div id="note" role="status">Eight scenes from the app, playing here to a built-in beat.</div>
+    </div>
+  </div></div>
+</header>
+
+<main>
+<section class="band field" id="sound"><div class="in move">
+  <div>
+    <h2>Bass and treble each move their own part</h2>
+    <p>The app splits the sound and judges it against the last few seconds, so a beat still stands out when the music is loud all night. Quiet microphones are brought up, loud ones are held down, and steady noise such as a fan is ignored.</p>
+  </div>
+  <div>
+    <div id="bars" aria-hidden="true"></div>
+    <div class="ends">
+      <div><h3>Bass</h3>pushes, zooms and swells</div>
+      <div><h3>Treble</h3>shakes, sparks and flickers</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="room"><div class="in">
+  <div class="room">
+    <div class="desk" aria-hidden="true">
+      <div><div class="screen"><canvas id="mirror" width="640" height="360"></canvas></div><div class="foot"></div></div>
+      <div><div class="screen panel">
+        <span>Sensitivity<b style="--v:45%"></b></span>
+        <span>Limit loud sound to<b style="--v:70%"></b></span>
+        <span>Smoothing<b style="--v:35%"></b></span>
+        <span>Change scene every<b style="--v:25%"></b></span>
+      </div><div class="foot"></div></div>
+    </div>
+    <div>
+      <h2>Graphics on the big screen, controls on yours</h2>
+      <dl>
+        <div><dt>Two screens</dt><dd>Press F2. The picture fills one screen with nothing on top of it, and the controls open on the other.</dd></div>
+        <div><dt>Runs by itself</dt><dd>Scenes change every 5 seconds to 5 minutes. Random order shows every scene once before any repeats.</dd></div>
+        <div><dt>Seven color themes</dt><dd>All sit on black. Multicolor jumps to a new color on the beat.</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="keys">
+    <div><h3>Play it with a game controller</h3>
+      <table><tbody>
+        <tr><th scope="row">Either stick</th><td>Move the camera around the scene</td></tr>
+        <tr><th scope="row">RT, LT</th><td>Zoom in, out</td></tr>
+        <tr><th scope="row">A, B</th><td>Next, previous scene</td></tr>
+        <tr><th scope="row">RB</th><td>Random scene</td></tr>
+        <tr><th scope="row">Y</th><td>See the scene as a globe from outside</td></tr>
+        <tr><th scope="row">D-pad up, down</th><td>Change the color theme</td></tr>
+      </tbody></table>
+    </div>
+    <div><h3>Or from the keyboard</h3>
+      <table><tbody>
+        <tr><th scope="row">Right, Left</th><td>Next, previous scene</td></tr>
+        <tr><th scope="row">F1</th><td>Open or close the controls</td></tr>
+        <tr><th scope="row">F2</th><td>Two screens</td></tr>
+        <tr><th scope="row">F11</th><td>Fullscreen</td></tr>
+        <tr><th scope="row">Shift + F11</th><td>One picture across all monitors</td></tr>
+        <tr><th scope="row">Hold S</th><td>Strobe, at most three flashes a second</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band list" id="list"><div class="in">
+  <h2>All 68 scenes</h2>
+  <p>The underlined ones play at the top of this page.</p>
+  <ul id="all"></ul>
+</div></section>
+
+<section class="band field" id="download"><div class="in get">
+  <div>
+    <h2>Download for Windows</h2>
+    <a class="btn" id="get">Download coming soon</a>
+    <p>The app is called Lovejoy Graphics. It is one file, about 65 MB, for 64-bit Windows 10 or 11. You need a microphone. The app never goes online, so what the microphone hears stays on your PC.</p>
+  </div>
+  <div>
+    <ol>
+      <li>Save the file anywhere and double-click it. There is nothing to install, and you don't need admin rights.</li>
+      <li>If Windows says it protected your PC, that is because the app isn't code-signed. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
+      <li>Play some music. Press F1 to choose the microphone and set how strongly the picture reacts.</li>
+    </ol>
+    <div class="warn"><h3>Flashing lights</h3>Many scenes flash and flicker, which can trigger seizures in people with photosensitive epilepsy. Tell your guests before you start.</div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="in"><span>Frank's Graphics</span><a href="#top">Back to the top</a></div></footer>
+
+<script>
+{
+/* ------------------------------------------------------------------
+   DOWNLOAD LINK: put the web address of the app file between the quotes.
+   While it is empty, the page says "Download coming soon".
+------------------------------------------------------------------- */
+const DOWNLOAD_URL = "";
+
+const $ = id => document.getElementById(id);
+if (DOWNLOAD_URL) { $("get").href = DOWNLOAD_URL; $("get").textContent = "Download the app"; }
+
+const THEMES = [
+  ["Dusk", "#4c5fd5", "#d46a9f", "#ffc7a1"], ["Ember", "#b3262e", "#f2762e", "#ffd98a"],
+  ["Lagoon", "#0e7c86", "#35c9b0", "#e3f7c8"], ["Orchard", "#3e8e3b", "#b7d147", "#fff0a3"],
+  ["Blackout", "#8e0b14", "#e8141f", "#ff6a5c"], ["Chalk", "#7d8790", "#c3cad0", "#ffffff"]];
+
+/* The app's own shaders, translated from HLSL to GLSL. */
+const COMMON = `#version 300 es
+precision highp float; precision highp int;
+uniform vec4 T, A, B, S1, S2; uniform vec3 Lo, Mi, Hi; uniform vec2 R; out vec4 o_;
+#define bass A.x
+#define treb A.z
+#define kick B.x
+#define snap B.y
+#define bt T.y
+#define tt T.z
+#define TAU 6.2831853
+float sat(float x){return clamp(x,0.,1.);}
+float ss(float a,float b,float x){float t=sat((x-a)/(b-a));return t*t*(3.-2.*t);}
+vec3 pal(float t){return mix(mix(Lo,Mi,sat(t*2.)),Hi,sat(t*2.-1.));}
+float band(float t){float s=sat(t)*7.;return dot(clamp(1.-abs(s-vec4(0,1,2,3)),0.,1.),S1)+dot(clamp(1.-abs(s-vec4(4,5,6,7)),0.,1.),S2);}
+float wrap(float x){return x-289.*floor((x+.5)/289.);}
+float hash(vec2 p){p=floor(p+.001);float x=wrap(p.x),y=wrap(p.y);x=wrap((34.*x+1.)*x);x=wrap(x+y);x=wrap((34.*x+1.)*x);return wrap((34.*x+10.)*x)/289.;}
+float noise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=.5*noise(p);p=vec2(1.6*p.x+1.2*p.y,1.6*p.y-1.2*p.x)+17.3;v+=.27*noise(p);p=vec2(1.6*p.x+1.2*p.y,1.6*p.y-1.2*p.x)+9.1;return v+.15*noise(p);}
+vec2 turn(vec2 p,float a){float s=sin(a),c=cos(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+float twinkle(vec2 p,float n){vec2 q=p*n*.4,cell=floor(q),f=fract(q)-.5;float h=hash(cell+70.);f+=.7*(vec2(h,hash(cell+90.))-.5);
+  return step(.72,hash(cell+30.))*ss(.10+.05*h,0.,length(f))*(.25+.5*h+2.2*treb*hash(cell+floor(tt*3.)*3.));}
+vec3 scene(vec2 p);
+void main(){vec2 uv=gl_FragCoord.xy/R;vec3 c=scene(vec2((uv.x*2.-1.)*T.w,1.-uv.y*2.));
+  c=max(c*B.w-.015,0.);float top=max(max(c.r,c.g),c.b)+.0001;vec3 deep=c*((1.-exp(-top*1.5))/top),hot=1.-exp(-c*1.5);
+  o_=vec4(mix(deep,hot,.12+.6*sat(top*.35-.5)),1);}
+`;
+const SCENES = [
+["Galaxy", `vec3 scene(vec2 p){
+  vec2 q=turn(p,.35);q.y*=1.35;
+  float r=length(q)*(1.-.18*kick)+.0001,a=atan(q.y,q.x),whirl=a+3.4*log(r+.05)-bt*.55;
+  float dust=fbm(turn(q,-bt*.18+1.2/(r+.35))*3.4),arms=pow(.5+.5*cos(whirl*2.+(dust-.45)*3.),2.2),fall=exp(-r*(1.55-.6*bass));
+  vec3 c=pal(.65-r*.45+.3*dust)*arms*dust*fall*(.8+3.*bass);
+  for(int n=0;n<3;n++){float i=float(n);vec2 s=turn(q,-bt*(.16+.05*i))*(9.+8.*i),cell=floor(s),f=fract(s)-.5;float id=hash(cell+i*19.);
+    c+=pal(id*1.2)*step(.78,id)*ss(.30,0.,length(f))*(.12+(2.4*treb+2.*snap)*hash(cell+floor(tt*2.+id*5.)))*(.35+arms);}
+  return c+pal(.95)*(.022+.05*bass+.11*kick)/(r*r+.03);}`],
+["Black hole", `vec3 scene(vec2 p){
+  vec2 q=turn(p,.3+.25*sin(bt*.15));float r=length(p),hole=.33+.05*kick,d=length(vec2(q.x,q.y*3.3));
+  vec2 w=turn(vec2(q.x,q.y*3.3),1.6/(d+.25)+bt*.9);float n=fbm(w*3.2),hot=.35+2.6*n*n;
+  vec3 stars=pal(.9)*twinkle(p,28.)*ss(.3,1.2,r);
+  float disc=ss(.42,.62,d)*exp(-max(d-.55,0.)*(1.9-.8*bass));
+  vec3 c=stars+pal(n*.9+.2*kick)*disc*hot*(.7+1.3*bass);
+  if(r<hole&&q.y<0.)c=vec3(0);
+  float arc=exp(-abs(r-hole*1.22)*16.)*(.35+1.3*fbm(turn(p,bt*.7)*5.));
+  return c+pal(.75)*arc*step(hole,r)*(.6+1.1*bass)+pal(1.)*.006/(abs(r-hole)+.006)*step(hole,r)*(.4+kick);}`],
+["Night drive", `vec3 scene(vec2 p){
+  p.y+=.02*kick;float horizon=.12,y=p.y-horizon;vec3 c=vec3(0);
+  if(y>0.){
+    float z=.55/(y+.012),x=(p.x+.12*sin(bt*.3)*z*.3)*z,hump=noise(vec2(x*.7,z+bt*2.4))*bass*.5;
+    vec2 g=vec2(x*1.6,z*1.5+bt*3.2+hump),f=abs(fract(g)-.5),wide=vec2(.028+.013*z,.035+.022*z);
+    float road=sat(1.-(.5-f.x)/wide.x)+sat(1.-(.5-f.y)/wide.y),runner=pow(.5+.5*sin(z*1.4+bt*5.),8.);
+    float tile=band(hash(floor(g)))*step(.8,hash(floor(g)+2.2));
+    c=pal(.5+.35*runner)*road*(.45+1.5*bass+1.8*kick*runner)+pal(.2)*tile*.8;c*=exp(-z*.13);
+  }else{
+    vec2 s=p-vec2(0,horizon-.42);float size=.40+.09*bass+.07*kick,disc=ss(size,size-.012,length(s));
+    float bars=step(.32*sat(s.y*2.2+.25),fract(s.y*13.-bt*.5));
+    c=mix(pal(1.),pal(.25),sat(s.y+.55))*disc*bars*(.75+.7*kick);
+    c+=pal(.4)*.09/(abs(length(s)-size)+.09)*(.3+1.2*bass);
+    float col=floor(p.x*13.),lamp=band(.35+.65*hash(vec2(col,3))),tall=.05+.10*hash(vec2(col,7))+.42*lamp;
+    if(-y<tall){vec2 w=fract(vec2(p.x*39.,y*34.))-.5;
+      float on=step(max(abs(w.x),abs(w.y)),.3)*step(.45,hash(floor(vec2(p.x*39.,y*34.))+floor(tt*.7)));
+      float side=step(.46,abs(fract(p.x*13.)-.5))+step(tall+y,.012);
+      c=pal(.7)*on*(.15+1.6*treb+snap)+pal(.45)*side*(.35+1.2*lamp);
+    }else{vec2 q=p*17.;float star=step(.93,hash(floor(q)))*ss(.22,0.,length(fract(q)-.5));
+      c+=pal(.9)*star*(.2+2.5*treb*hash(floor(q)+floor(tt*3.)));}
+  }
+  return c+pal(.8)*.006/(abs(y)+.006)*(.5+kick);}`],
+["Chrome lava", `vec3 scene(vec2 p){
+  vec2 slope=vec2(0);float field=0.;
+  for(int n=0;n<9;n++){float i=float(n),k0=i*1.618;
+    vec2 at=vec2(sin(bt*(.34+.05*i)+k0*4.)*T.w*.72,cos(bt*(.41-.03*i)+k0*2.6)*.72);
+    float size=.17+.26*band(i/8.)+.10*kick;vec2 d=p-at;float k=size*size/(dot(d,d)+.004);field+=k;slope+=d*k/(dot(d,d)+.004);}
+  float skin=noise(p*11.+tt*1.4)*(.10+.9*treb+.5*snap),steep=exp(-max(field-1.,0.)*.55);
+  vec3 n=normalize(vec3(normalize(slope+.0001)*steep+(skin-.15)*.9,1.05-steep));
+  float inside=ss(.95,1.10,field),rim=exp(-abs(field-1.05)*6.),light=sat(dot(n,normalize(vec3(-.5,-.75,.45)))),shine=pow(light,14.);
+  float bands=.5+.5*sin(n.y*9.+n.x*5.+bt*1.5);
+  vec3 c=inside*(pal(.1+.5*bands+.2*kick)*(.06+.45*bands*bands+.35*light)+pal(1.)*shine*(.7+1.6*treb));
+  return c+pal(.6)*rim*(.6+1.6*bass)+pal(.2)*sat(field)*.10;}`],
+["Aurora", `vec3 scene(vec2 p){
+  vec3 c=vec3(0);
+  for(int m=0;m<5;m++){float i=float(m),n=i*3.1,x=p.x*(.7+.13*i);
+    float base=.75-.30*i+(fbm(vec2(x+n+bt*.22,bt*.15+n))-.45)*(.8+1.4*bass)-.16*kick,up=base-p.y;
+    float fold=noise(vec2(x*7.+n*5.+bt*.5,n))*.6+noise(vec2(x*32.+tt*(1.5+.3*i),n+tt*.3))*(.35+1.8*treb);
+    float curtain=ss(-.03,.02,up)*exp(-max(up,0.)*(3.4-1.6*bass));
+    c+=pal(.12+.2*i+up*.5)*curtain*fold*(.14+.9*band(i/5.)+.5*kick);
+    c+=pal(.95)*.004/(abs(up)+.006)*(.15+1.2*snap+treb);}
+  return c*.75;}`],
+["Wormhole", `vec3 scene(vec2 p){
+  vec2 q=p-.22*vec2(sin(bt*.5),cos(bt*.37));float r=max(length(q),.02)*(1.-.22*kick),depth=.55/r;
+  float a=atan(q.y,q.x)/TAU+depth*.07*sin(tt*.35)+tt*.03;
+  vec2 g=vec2(a*14.,depth*2.2+bt*1.3),cell=floor(g),f=abs(fract(g)-.5);cell.x-=14.*floor(cell.x/14.);
+  float edge=ss(.38,.5,max(f.x,f.y)),id=hash(cell+3.7),lit=band(id),panel=pow(lit,1.6)*step(.35,hash(cell+9.2));
+  vec2 ring=vec2(cos(a*TAU),sin(a*TAU));float streak=pow(noise(ring*9.+vec2(depth*.6+tt*1.6,0)),5.)*(.3+4.*treb+3.*snap);
+  vec3 c=pal(id*.7+.2*kick)*(panel*1.5+edge*(.25+1.3*bass))+pal(.95)*streak;
+  c*=ss(.03,.75,r);return c+pal(.8)*(.003+.022*kick)/(r*r+.02);}`],
+["Stained glass", `vec3 scene(vec2 p){
+  float r=length(p)*(1.05-.25*kick),a=atan(p.y,p.x)+bt*.12,slice=TAU/10.;a=abs(a-slice*floor(a/slice+.5));
+  vec2 q=vec2(cos(a),sin(a))*r;q=turn(q*3.1-vec2(bt*.35,0),.4+.5*sin(tt*.16));
+  vec2 cell=floor(q);float near=9.,next=9.,id=0.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=cell+vec2(x,y);float h=hash(o);
+    vec2 d=o+.5+.42*vec2(sin(tt*.6+h*40.),cos(tt*.5+h*23.))-q;float l=dot(d,d);
+    if(l<near){next=near;near=l;id=h;}else if(l<next)next=l;}
+  float lead=sqrt(next)-sqrt(near),glow=band(id);
+  vec3 c=pal(id*1.1)*(.05+1.5*pow(glow,1.5)+.35*kick)*ss(.02,.16,lead)*(1.15-near);
+  c+=pal(.95)*.012/(lead+.012)*(.10+1.2*treb+.9*snap);
+  c+=pal(.7)*.03/(abs(r-fract(bt*.28)*2.)+.03)*bass*.6;return c*exp(-r*.35);}`],
+["Plasma storm", `vec3 scene(vec2 p){
+  vec2 q=p*(1.35-.28*kick),w=vec2(fbm(q+bt*.30),fbm(q+5.2-bt*.24));
+  vec2 v=vec2(fbm(q+w*(1.6+2.2*bass)+bt*.12),fbm(q+w*2.4+8.3));float f=fbm(q*1.2+v*(1.8+1.4*bass));
+  float thread=1.-abs(2.*noise(q*3.+v*5.+tt*.45)-1.);thread=pow(max(thread,0.),14.-7.*treb);
+  vec3 c=pal(f*1.2-.25+.2*kick)*pow(sat(f*1.3),4.5)*(.7+2.2*bass+1.3*kick);
+  return c+pal(.95-w.x*.5)*thread*(.05+1.5*treb+.8*snap);}`]];
+
+const ALL = "Spectrum bars|Oscilloscope|Radial ring|Bass pulse|Plasma storm|Wormhole|Lightning|Night drive|Chrome lava|Neon fractal|Starburst|Mirror ball|Cube flight|Inferno|Galaxy|Light wall|Aurora|Stained glass|Spike star|Sound tunnel|Hyperspace|Black hole|Dark water|Hexagons|Silk ribbons|Double helix|Atom|Fireworks|Falling code|Circuit|Night city|Vortex|Crossing rings|Moonlit sea|Tornado|Endless squares|Hearts|Champagne|Confetti|Laser fans|Concert|Speaker wall|Vinyl|Neon mountains|Living cells|Flying shards|Tentacles|The eye|Night bloom|Clockwork|Pixel waves|Radar|Meteor shower|Woven light|Glitch|Shapeshifter|Neon hallway|Tumbling ring|Spike ball|Checker flight|Highway|Laser show|Tunnel|Star warp|Ridgelines|Kaleidoscope|Embers|Dance floor".split("|");
+
+$("scenes").innerHTML = SCENES.map((s, i) => `<button data-i="${i}"><canvas width="320" height="180"></canvas>${s[0]}</button>`).join("");
+$("themes").innerHTML = THEMES.map((t, i) => `<button data-i="${i}" aria-label="${t[0]}" title="${t[0]}"><i style="background:linear-gradient(135deg,${t[1]} 33%,${t[2]} 33% 66%,${t[3]} 66%)"></i></button>`).join("");
+$("bars").innerHTML = "<i></i>".repeat(8);
+$("all").innerHTML = ALL.map(n => { const i = SCENES.findIndex(s => s[0] === n); return `<li>${i < 0 ? n : `<button data-i="${i}">${n}</button>`}</li>`; }).join("");
+
+const stage = $("stage"), mirror = $("mirror").getContext("2d"), bars = [...$("bars").children], thumbs = [...document.querySelectorAll("#scenes button")];
+const gl = stage.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let at = 0, colors = [], queue = [], paused = still.matches, dirty = true, detail = 1, slow = 0, seen = new Set(["stage"]);
+
+const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+function program(i) {
+  const s = SCENES[i];
+  if (s[2]) return s[2];
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}"));
+  const f = compile(gl.FRAGMENT_SHADER, COMMON + s[1]);
+  gl.attachShader(p, f); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(s[0], gl.getShaderInfoLog(f), gl.getProgramInfoLog(p));
+  const u = {};
+  for (const n of ["T", "A", "B", "S1", "S2", "Lo", "Mi", "Hi", "R"]) u[n] = gl.getUniformLocation(p, n);
+  return s[2] = { p, u };
+}
+function draw(i, w, h, m) {
+  const { p, u } = program(i);
+  gl.useProgram(p); gl.viewport(0, 0, w, h);
+  gl.uniform4f(u.T, m.time, m.bt, m.tt, w / h); gl.uniform4f(u.A, m.bass, m.mid, m.treble, m.bass);
+  gl.uniform4f(u.B, m.kick, m.snap, 0, 1); gl.uniform4fv(u.S1, m.s.slice(0, 4)); gl.uniform4fv(u.S2, m.s.slice(4));
+  gl.uniform3fv(u.Lo, colors[0]); gl.uniform3fv(u.Mi, colors[1]); gl.uniform3fv(u.Hi, colors[2]); gl.uniform2f(u.R, w, h);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* Sound to movement, after the app's MotionTracker. */
+const m = { time: 0, bt: 9, tt: 9, bass: .5, mid: .4, treble: .35, kick: .3, snap: .2, s: [.7, .6, .5, .45, .4, .4, .35, .3] };
+const POSE = { ...m, bt: 12.4, tt: 11, s: [.8, .7, .6, .5, .5, .45, .4, .4] };
+const range = () => { let lo = 0, hi = 0; return (v, dt) => { const d = 1 - Math.exp(-dt / 5); lo = v < lo ? v : lo + (v - lo) * d; hi = v > hi ? v : hi + (v - hi) * d; return Math.min(1, Math.max(0, .3 * v + .7 * (v - lo) / Math.max(hi - lo, .25) * Math.min(1, v * 3))); }; };
+/* A beat is a rise above the running average, and never more than three a second. */
+const beat = fade => { let avg = 0, pulse = 0, since = 9; return (v, dt) => { avg += (v - avg) * (1 - Math.exp(-dt / .25)); since += dt; pulse *= Math.exp(-dt / fade); if (v - avg > .06 && since > .34) { since = 0; pulse = Math.min(1, .45 + (v - avg) * 2); } return pulse; }; };
+const rb = range(), rm = range(), rt = range(), kick = beat(.17), snap = beat(.11);
+let audio = null;
+
+function builtIn(t) { // 112 beats a minute: kick, off-beat hat, a slow melody
+  const b = t * 112 / 60, k = Math.exp(-(b % 1) * 4.5), h = Math.exp(-((b + .5) % 1) * 7), wave = i => .5 + .5 * Math.sin(b * .39 * (1 + i * .23) + i * 1.9);
+  return [.2 + .75 * k, .15 + .7 * k, .2 + .3 * k + .25 * wave(2), .15 + .5 * wave(3), .12 + .5 * wave(4), .12 + .45 * wave(5), .1 + .25 * wave(6) + .45 * h, .06 + .7 * h];
+}
+function heard() {
+  audio.node.getFloatFrequencyData(audio.data);
+  const hz = audio.ctx.sampleRate / audio.node.fftSize;
+  return m.s.map((_, i) => {
+    const a = Math.max(1, Math.floor(30 * 2 ** (i * 1.12) / hz)), b = Math.max(a + 1, Math.ceil(30 * 2 ** ((i + 1) * 1.12) / hz));
+    let top = -120;
+    for (let n = a; n < b && n < audio.data.length; n++) top = Math.max(top, audio.data[n]);
+    return Math.min(1, Math.max(0, (top + i * 2.5 + 78) / 52));
+  });
+}
+function listen(dt) {
+  m.time += dt;
+  const now = audio ? heard() : builtIn(m.time);
+  m.s = m.s.map((v, i) => v + (now[i] - v) * (1 - Math.exp(-dt / (now[i] > v ? .02 : .15))));
+  const lowest = Math.max(now[0], now[1]), high = (now[6] + now[7]) / 2;
+  m.kick = kick(lowest, dt); m.snap = snap(high, dt);
+  m.bass = rb(Math.max(m.s[0], m.s[1]), dt); m.mid = rm(Math.max(m.s[3], m.s[4]), dt); m.treble = rt((m.s[6] + m.s[7]) / 2, dt);
+  m.bt += dt * (.22 + 1.3 * m.bass + 2.6 * m.kick); m.tt += dt * (.22 + 2 * m.treble + 3 * m.snap);
+}
+
+function render() {
+  const w0 = stage.clientWidth, h0 = stage.clientHeight, k = Math.min(devicePixelRatio || 1, Math.sqrt(1.1e6 / (w0 * h0))) * detail;
+  const w = Math.max(320, Math.round(w0 * k)), h = Math.max(180, Math.round(h0 * k));
+  if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; }
+  if (queue.length) { // one thumbnail per frame, drawn in a corner and copied before the real picture covers it
+    const i = queue.shift(); draw(i, 320, 180, POSE);
+    thumbs[i].firstChild.getContext("2d").drawImage(stage, 0, h - 180, 320, 180, 0, 0, 320, 180);
+  }
+  draw(at, w, h, m);
+  const cut = Math.min(w, h * 16 / 9), high = cut * 9 / 16;
+  if (seen.has("mirror") || dirty) mirror.drawImage(stage, (w - cut) / 2, (h - high) / 2, cut, high, 0, 0, 640, 360);
+  bars.forEach((b, i) => b.style.transform = `scaleY(${Math.max(.03, m.s[i]).toFixed(3)})`);
+}
+let last = 0;
+function frame(t) {
+  const gap = (t - last) / 1000, dt = Math.min(.1, gap); last = t;
+  if (!document.hidden && (seen.size || queue.length || dirty)) {
+    if (!paused) {
+      listen(dt);
+      slow += ((gap > .026 && gap < .3 ? 1 : 0) - slow) * .03; // too slow for this device: give up some detail
+      if (slow > .6 && detail > .45 && !queue.length) { detail *= .8; slow = 0; }
+    }
+    if (!paused || dirty || queue.length) { render(); dirty = false; }
+  }
+  requestAnimationFrame(frame);
+}
+
+function pick(i) {
+  at = (i + SCENES.length) % SCENES.length; dirty = true;
+  thumbs.forEach((b, n) => b.setAttribute("aria-pressed", n === at));
+  const box = $("scenes"), b = thumbs[at];
+  box.scrollTo({ left: b.offsetLeft - box.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" });
+}
+function theme(i) {
+  const [, ...c] = THEMES[i];
+  colors = c.map(x => [1, 3, 5].map(n => parseInt(x.slice(n, n + 2), 16) / 255));
+  ["--lo", "--mi", "--hi"].forEach((n, k) => document.documentElement.style.setProperty(n, c[k]));
+  [...$("themes").children].forEach((b, n) => b.setAttribute("aria-pressed", n === i));
+  queue = SCENES.map((_, n) => n); dirty = true;
+}
+const showPause = () => $("pause").textContent = paused ? "Play" : "Pause";
+
+theme(0); pick(0); showPause();
+$("themes").onclick = e => { const b = e.target.closest("button"); if (b) theme(+b.dataset.i); };
+$("scenes").onclick = e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i); };
+$("all").onclick = e => { const b = e.target.closest("button"); if (b) { pick(+b.dataset.i); $("top").scrollIntoView(); } };
+$("pause").onclick = () => { paused = !paused; showPause(); };
+addEventListener("keydown", e => { if (e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === "ArrowRight") pick(at + 1); else if (e.key === "ArrowLeft") pick(at - 1); else return; e.preventDefault(); });
+addEventListener("resize", () => dirty = true);
+
+/* The microphone only works on the real website (https), not inside an embedded preview. */
+if (gl && navigator.mediaDevices?.getUserMedia && self === top) $("mic").hidden = false;
+$("mic").onclick = async () => {
+  const say = t => $("note").textContent = t;
+  if (audio) {
+    audio.stream.getTracks().forEach(t => t.stop()); audio.ctx.close(); audio = null;
+    $("mic").textContent = "Try it with my microphone"; say("Back to the built-in beat."); return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+    const ctx = new AudioContext(), node = ctx.createAnalyser();
+    node.fftSize = 4096; node.smoothingTimeConstant = 0; ctx.createMediaStreamSource(stream).connect(node); await ctx.resume();
+    audio = { stream, ctx, node, data: new Float32Array(node.frequencyBinCount) };
+    $("mic").textContent = "Turn off my microphone"; paused = false; showPause();
+    say("Listening. Play some music or clap. The sound stays in this page and nothing is recorded.");
+  } catch { say("No microphone available. Allow it in your browser's address bar, then try again."); }
+};
+
+if (gl) {
+  const watch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)));
+  ["stage", "mirror", "bars"].forEach(id => watch.observe($(id)));
+  stage.addEventListener("webglcontextlost", e => { e.preventDefault(); seen.clear(); watch.disconnect(); });
+  requestAnimationFrame(frame);
+} else $("note").textContent = "This browser can't show the live scenes. The app itself doesn't need the browser.";
+}
+</script>
+</body>
+</html>
