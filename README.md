@@ -1,6 +1,6 @@
 # Lovejoy Graphics
 
-A Windows app by Frank's Graphics that turns what your microphone hears into 68 moving scenes.
+A Windows app that turns what your microphone hears into 68 moving scenes.
 
 **Warning: many scenes flash and flicker, which can trigger seizures in people with photosensitive epilepsy.**
 
